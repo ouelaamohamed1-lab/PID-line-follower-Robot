@@ -5,7 +5,6 @@
 ![Arduino](https://img.shields.io/badge/Arduino_Nano-00979D?style=for-the-badge&logo=arduino&logoColor=white)
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![PID](https://img.shields.io/badge/Control-PID-0A66C2?style=for-the-badge)
-![Competition](https://img.shields.io/badge/Competition-[Event_Name]-E7352C?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge)
 
 **High-speed autonomous line follower built for [competition name, year].**
