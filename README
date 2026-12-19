@@ -1,0 +1,71 @@
+# Fast Line Follower | PID-Controlled Competition Robot
+
+High-speed autonomous line follower robot built for **[competition name, year]**. It uses a **PID controller** on an **Arduino Nano** to follow the track smoothly at high speed.
+
+![Robot photo](images/robot.jpg)
+
+## Highlights
+- Closed-loop **PID control** for stable tracking at high speed
+- [number]-sensor IR array for precise line position estimation
+- Custom firmware in C/C++ on **Arduino Nano (ATmega328P)**
+- Tuned and tested on a real track over [number] test sessions
+
+## Competition
+| | |
+|---|---|
+| Event | [competition name and year] |
+| Category | Line follower [speed / standard] |
+| Result | Preparing |
+
+## My role
+[Your real role, for example: designed the circuit, wrote the firmware, tuned the PID, tested the robot.]
+Team: [solo project, or names of teammates and their parts]
+
+## Hardware
+| Component | Model |
+|---|---|
+| Microcontroller | Arduino Nano (ATmega328P) |
+| Sensors | [model, number of sensors] |
+| Motor driver | [L298N / other] |
+| Motors | [type, RPM] |
+| Battery | [type, voltage] |
+| Chassis | [3D printed / custom / kit] |
+
+## How it works
+1. The IR sensors read the track and the firmware computes the line **position**.
+2. The **error** is the difference between the line position and the center of the robot.
+3. The PID controller calculates a correction from this error:
+
+```
+correction = Kp * error + Ki * integral + Kd * derivative
+```
+
+4. The correction is added to one motor speed and subtracted from the other, which steers the robot back to the line.
+
+## PID tuning
+| Test | Kp | Ki | Kd | Base speed | Observation |
+|---|---|---|---|---|---|
+| 1 | | | | | [oscillates / too slow / stable] |
+
+## Challenges and solutions
+| Problem | Solution |
+|---|---|
+| [problem you really had] | [how you fixed it] |
+
+## Repository structure
+```
+├── firmware/    # Arduino source code
+├── hardware/    # wiring diagram, schematics
+├── images/      # photos of the robot and the circuit
+└── README.md
+```
+
+## Demo
+[Link to a video of the robot running. Add later.]
+
+## Future improvements
+- [For example: speed control in curves, better sensor array, encoder feedback]
+
+## Author
+**Mohamed Said** | Electronics student, embedded systems and robotics
+[LinkedIn link]
