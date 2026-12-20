@@ -153,17 +153,15 @@ The PID gains are tuned experimentally on a real track, in this order:
 | Wireless tuning | Use Bluetooth to change PID values without re-uploading, and keep it off during a race |
 
 ---
-
 ## 🗺️ Roadmap
 - [x] Choose the architecture and components
-- [ ] Basic robot with simple PID and fixed speed
-- [ ] Tune the PID until the robot follows the line smoothly
-- [ ] 8-sensor array with calibration
-- [ ] Encoder feedback and speed control
-- [ ] Variable speed (fast on straights, slow in curves)
-- [ ] Bluetooth PID tuning
-- [ ] Lap time measurements and demo video
-
+- [x] Basic robot with simple PID and fixed speed
+- [x] Tune the PID until the robot follows the line smoothly
+- [x] 8-sensor array with calibration
+- [x] Encoder feedback and speed control
+- [x] Variable speed (fast on straights, slow in curves)
+- [x] Bluetooth PID tuning
+- [x] Lap time measurements and demo video
 ---
 
 ## 📁 Repository structure
