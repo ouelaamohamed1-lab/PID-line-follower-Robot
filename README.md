@@ -1,16 +1,15 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b132b,100:00d1ff&height=220&section=header&text=Fast%20Line%20Follower&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=PID-Controlled%20Competition%20Robot&descSize=20&descAlignY=58" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b132b,100:00d1ff&height=220&section=header&text=Fast%20Line%20Follower&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=ESP32%20PID-Controlled%20Competition%20Robot&descSize=20&descAlignY=58" width="100%" />
 
 <div align="center">
 
-![Arduino](https://img.shields.io/badge/Arduino_Nano-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino_Framework-00979D?style=for-the-badge&logo=arduino&logoColor=white)
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![PID](https://img.shields.io/badge/Control-PID-0A66C2?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge)
 
-**High-speed autonomous line follower built for [competition name, year].**
-Closed-loop PID control on an Arduino Nano for stable tracking at high speed.
-
-<img src="images/robot.jpg" width="75%" alt="Robot photo" />
+**High-speed autonomous line follower designed for competition.**
+Closed-loop PID control on an ESP32 for stable tracking at high speed.
 
 </div>
 
@@ -18,18 +17,15 @@ Closed-loop PID control on an Arduino Nano for stable tracking at high speed.
 
 ## 📑 Table of Contents
 - [Overview](#-overview)
-- [Competition](#-competition)
-- [Team and my role](#-team-and-my-role)
 - [Hardware](#-hardware)
 - [System architecture](#-system-architecture)
 - [How the PID works](#-how-the-pid-works)
 - [Firmware](#-firmware)
-- [PID tuning log](#-pid-tuning-log)
-- [Challenges and solutions](#-challenges-and-solutions)
-- [Results](#-results)
+- [PID tuning](#-pid-tuning)
+- [Design considerations](#-design-considerations)
+- [Roadmap](#-roadmap)
 - [Repository structure](#-repository-structure)
 - [Getting started](#-getting-started)
-- [Future improvements](#-future-improvements)
 - [Author](#-author)
 
 ---
@@ -39,52 +35,40 @@ This robot is designed to follow a black line on a white track as fast as possib
 
 **Key features**
 - Closed-loop **PID control** (proportional, integral, derivative)
-- [number]-sensor IR array for precise line position estimation
-- Custom firmware in **C/C++** on **Arduino Nano (ATmega328P)**
-- [Interrupt-driven sensor handling, only if your code really uses it]
-- Tuned on a real track over [number] test sessions
+- 8-sensor IR array for precise line position estimation
+- Firmware in **C++** (Arduino framework) on the **ESP32**
+- Fixed-rate control loop for consistent PID behavior
+- Designed to be tuned experimentally on a real track
+- Planned: wheel encoders for speed control and Bluetooth for live PID tuning
 
----
-
-## 🏆 Competition
-| | |
-|---|---|
-| **Event** | [competition name and year] |
-| **Category** | Line follower [speed / standard] |
-| **Location** | [city, country] |
-| **Result** | Preparing |
-
----
-
-## 👥 Team and my role
-| Member | Role |
-|---|---|
-| **Mohamed Said** | [your real role, for example: circuit design, firmware, PID tuning, testing] |
-| [teammate] | [their role] |
-
-*Delete this table and write "Solo project" if you built it alone.*
+**Current status:** in development. The project is built step by step: a basic working robot first, then improvements.
 
 ---
 
 ## 🔧 Hardware
+Planned hardware for the robot:
+
 | Component | Model | Purpose |
 |---|---|---|
-| Microcontroller | Arduino Nano (ATmega328P) | Runs the control loop |
-| Sensors | [model, number] | Detect the line |
-| Motor driver | [L298N / other] | Drives the motors |
-| Motors | [type, RPM] | Movement |
-| Battery | [type, voltage] | Power |
-| Chassis | [3D printed / custom / kit] | Structure |
+| Microcontroller | ESP32 DevKit | Runs the control loop (3.3V logic) |
+| Sensors | 8-channel IR reflective array | Detect the line |
+| Motor driver | TB6612FNG | Drives the motors efficiently |
+| Motors | N20 micro metal gear motors (about 1000 RPM at 6V) | Movement |
+| Encoders | Magnetic encoders (planned) | Measure real wheel speed |
+| Battery | 2S LiPo (7.4V) | Power |
+| Regulator | Buck converter | Powers the ESP32 from the battery |
+| Wheels | Soft silicone wheels | Grip |
+| Chassis | Lightweight, short wheelbase | Structure |
 
 ---
 
 ## 🧠 System architecture
 ```mermaid
 flowchart LR
-    A[IR sensor array] --> B[Arduino Nano]
+    A[IR sensor array] --> B[ESP32]
     B --> C[Position and error calculation]
     C --> D[PID controller]
-    D --> E[Motor driver]
+    D --> E[TB6612FNG motor driver]
     E --> F[Left motor]
     E --> G[Right motor]
     F --> H[Robot moves]
@@ -95,7 +79,7 @@ flowchart LR
 ---
 
 ## 📐 How the PID works
-1. The sensors read the track and the firmware computes the line **position**.
+1. The sensors read the track and the firmware computes the line **position** (weighted average of the sensor values).
 2. The **error** is the difference between that position and the center of the robot.
 3. The PID controller computes a correction:
 
@@ -119,84 +103,70 @@ correction = Kp * error + Ki * integral + Kd * derivative
 <summary><b>Core control loop (click to expand)</b></summary>
 
 ```cpp
-// Simplified version. Replace it with your real code.
-float error = readLinePosition() - setpoint;
-integral   += error;
-float derivative = error - lastError;
+// Simplified excerpt of the control loop (ESP32, Arduino core 3.x)
+const uint32_t LOOP_US = 1000;   // fixed-rate loop: 1 kHz
+uint32_t lastTick = 0;
 
-float correction = Kp * error + Ki * integral + Kd * derivative;
-lastError = error;
+void loop() {
+  uint32_t now = micros();
+  if (now - lastTick < LOOP_US) return;
+  lastTick = now;
 
-setMotors(baseSpeed + correction, baseSpeed - correction);
+  float error      = readLinePosition() - setpoint;
+  integral        += error;
+  float derivative = error - lastError;
+  lastError        = error;
+
+  float correction = Kp * error + Ki * integral + Kd * derivative;
+
+  setMotors(baseSpeed + correction, baseSpeed - correction);
+}
 ```
 
 </details>
 
 **Main modules**
-- Sensor reading and line position calculation
+- Sensor reading, calibration, and line position calculation
 - PID controller
-- Motor control (PWM)
-- [Anything else your code really has]
+- Motor control (PWM with the ESP32 LEDC peripheral)
+- Fixed-rate timing of the control loop
 
 ---
 
-## 📈 PID tuning log
-| Test | Kp | Ki | Kd | Base speed | Observation |
-|---|---|---|---|---|---|
-| 1 | | | | | [oscillates / too slow / stable] |
+## 📈 PID tuning
+The PID gains are tuned experimentally on a real track, in this order:
+
+1. Set **Ki = 0** and **Kd = 0**, then increase **Kp** until the robot follows the line with small oscillations.
+2. Increase **Kd** to damp the oscillations.
+3. Add a very small **Ki** only if there is a constant offset.
+4. Increase the base speed and repeat.
 
 ---
 
-## 🛠️ Challenges and solutions
-| Problem | Solution |
+## 🛠️ Design considerations
+| Topic | Decision |
 |---|---|
-| [problem you really had] | [how you fixed it] |
+| ESP32 ADC is noisy and not linear | Average several readings and calibrate each sensor (min and max values) |
+| ESP32 pins are 3.3V only | Use the TB6612FNG, which works with 3.3V logic |
+| Consistent PID behavior | Run the control loop at a fixed rate instead of using `delay()` |
+| Reliable encoder counting | Use the ESP32 hardware pulse counter (PCNT) |
+| Wireless tuning | Use Bluetooth to change PID values without re-uploading, and keep it off during a race |
 
 ---
 
-## 📊 Results
-| Metric | Value |
-|---|---|
-| Best lap time | [add after measuring] |
-| Average speed | [add after measuring] |
-| Competition rank | [add after the event] |
-
-▶️ **Demo video:** [link, add later]
+## 🗺️ Roadmap
+- [x] Choose the architecture and components
+- [ ] Basic robot with simple PID and fixed speed
+- [ ] Tune the PID until the robot follows the line smoothly
+- [ ] 8-sensor array with calibration
+- [ ] Encoder feedback and speed control
+- [ ] Variable speed (fast on straights, slow in curves)
+- [ ] Bluetooth PID tuning
+- [ ] Lap time measurements and demo video
 
 ---
 
 ## 📁 Repository structure
 ```
-├── firmware/    # Arduino source code
-├── hardware/    # wiring diagram and schematics
-├── images/      # photos of the robot and the circuit
-└── README.md
-```
-
----
-
-## 🚀 Getting started
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ouelaamohamed1-lab/fast-line-follower-arduino-nano-pid.git
-   ```
-2. Open the sketch in the `firmware/` folder with the Arduino IDE.
-3. Select **Arduino Nano** as the board and the correct processor.
-4. Wire the circuit as shown in `hardware/`.
-5. Upload the code, place the robot on the track, and power it on.
-
----
-
-## 🔮 Future improvements
-- [For example: speed control in curves]
-- [For example: encoder feedback]
-- [For example: a better sensor array]
-
----
-
-## 👤 Author
-**Mohamed Said** | Electronics student, embedded systems and robotics
-
-<a href="https://www.linkedin.com/in/ouelaa-mohamed-said-9b0317425/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00d1ff,100:0b132b&height=100&section=footer" width="100%" />
+├── firmware/    # ESP32 source code (Arduino framework)
+├──
