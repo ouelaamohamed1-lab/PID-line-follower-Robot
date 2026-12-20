@@ -1,5 +1,3 @@
-[Uploading README.md…]()
-
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b132b,100:00d1ff&height=220&section=header&text=Fast%20Line%20Follower&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=ESP32%20PID-Controlled%20Robot&descSize=20&descAlignY=58" width="100%" />
