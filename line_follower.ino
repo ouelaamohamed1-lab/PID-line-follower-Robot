@@ -28,7 +28,7 @@ float Kp = 10;
 float Ki = 0;
 float Kd = 8;
 
-int baseSpeed = 200;
+int baseSpeed = 180;
 
 float lastError = 0;
 float integral = 0;
